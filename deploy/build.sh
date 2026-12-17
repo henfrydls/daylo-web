@@ -44,17 +44,19 @@ case $status in
 esac
 
 # Only the demo served from this site carries Umami and the demo notice.
-python3 - "$work/demo/index.html" "$UMAMI_HOST" "$UMAMI_WEBSITE_ID" "$DOMAIN" <<'PY'
+python3 - "$work/demo/index.html" "$UMAMI_HOST" "$UMAMI_WEBSITE_ID" "$DOMAIN" "$tag" <<'PY'
 import sys
-path, host, site_id, domain = sys.argv[1:]
+path, host, site_id, domain, tag = sys.argv[1:]
+version = tag.lstrip("v")
 html = open(path, encoding="utf-8").read()
 # data-domains keeps local copies and forks from reporting into the real site's numbers.
-umami = f'    <script defer src="{host}/script.js" data-website-id="{site_id}" data-domains="{domain}" data-tag="demo"></script>\n  </head>'
+# The demo also reports load time and the errors that break it, labelled with the version it was built from.
+umami = f'    <script defer src="{host}/script.js" data-website-id="{site_id}" data-domains="{domain}" data-tag="demo" data-performance="true" data-errors="true" data-release="{version}"></script>\n  </head>'
 notice = '''  <body>
     <div role="note" style="background:#ecfdf5;color:#064e3b;border-bottom:1px solid #a7f3d0;padding:.6rem 1rem;font:500 .875rem/1.45 system-ui,sans-serif;text-align:center">
       This is a demo. Anything you add here stays in this browser only and will not appear in the app when you install it.
       Want to keep it? Use <b>Export Data</b> here and <b>Import Data</b> in the app.
-      <a href="/" style="color:#047857;text-decoration:underline;margin-left:.35rem">Get the app</a>
+      <a href="/" data-umami-event="get-app" data-umami-event-source="demo-notice" style="color:#047857;text-decoration:underline;margin-left:.35rem">Get the app</a>
       <span aria-hidden="true" style="margin:0 .35rem;color:#6ee7b7">·</span><a href="/privacy/" style="color:#047857;text-decoration:underline">Privacy</a>
     </div>'''
 assert html.count("  </head>") == 1 and html.count("  <body>") == 1, "unexpected index.html layout"
