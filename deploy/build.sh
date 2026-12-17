@@ -49,7 +49,7 @@ import sys
 path, host, site_id, domain = sys.argv[1:]
 html = open(path, encoding="utf-8").read()
 # data-domains keeps local copies and forks from reporting into the real site's numbers.
-umami = f'    <script defer src="{host}/script.js" data-website-id="{site_id}" data-domains="{domain}"></script>\n  </head>'
+umami = f'    <script defer src="{host}/script.js" data-website-id="{site_id}" data-domains="{domain}" data-tag="demo"></script>\n  </head>'
 notice = '''  <body>
     <div role="note" style="background:#ecfdf5;color:#064e3b;border-bottom:1px solid #a7f3d0;padding:.6rem 1rem;font:500 .875rem/1.45 system-ui,sans-serif;text-align:center">
       This is a demo. Anything you add here stays in this browser only and will not appear in the app when you install it.
