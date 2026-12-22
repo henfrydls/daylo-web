@@ -436,7 +436,8 @@
         from=null,busy=false,at='form',how='escape',KEY='daylo-play-test-seen';
     var MSG={empty:'Enter your email address.',email:'That address does not look right. Check it and try again.',
              busy:'Too many requests right now. Wait a minute and try again.',failed:'That did not go through. Try again, or write to '};
-    function ev(name,data){try{if(window.umami)umami.track(name,data);}catch(e){}}
+    /* The announcement can open before the counter has loaded: wait for it, up to ten seconds. */
+    function ev(name,data,n){try{if(window.umami)umami.track(name,data);else if((n=n||0)<20)setTimeout(function(){ev(name,data,n+1);},500);}catch(e){}}
     function seen(){try{localStorage.setItem(KEY,'1');return true;}catch(e){return false;}}
     function step(name){
       at=name;intro.hidden=name!=='intro';form.hidden=name!=='form';done.hidden=name!=='done';
