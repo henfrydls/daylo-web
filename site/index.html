@@ -472,6 +472,8 @@
       if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){how='outside';dlg.close();}
     });
     dlg.addEventListener('close',function(){if(at!=='done')ev('play-test-dismiss',{step:at,how:how});how='escape';if(from)from.focus();});
+    /* The complaint goes away as soon as the address is being corrected. */
+    email.addEventListener('input',function(){if(err.textContent)show('');});
     form.addEventListener('submit',function(e){
       e.preventDefault();if(busy)return;
       var value=email.value.trim();show('');
