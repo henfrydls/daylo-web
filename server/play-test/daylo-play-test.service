@@ -1,0 +1,36 @@
+[Unit]
+Description=Sign-ups for the Daylo Google Play test
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 -I /opt/daylo-play-test/play_test.py serve
+User=daylo-play-test
+StateDirectory=daylo-play-test
+StateDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+MemoryMax=64M
+TasksMax=32
+
+# It listens to nginx on this machine and writes one file. It can reach nothing else.
+IPAddressDeny=any
+IPAddressAllow=localhost
+RestrictAddressFamilies=AF_INET AF_UNIX
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+NoNewPrivileges=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+CapabilityBoundingSet=
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=multi-user.target
