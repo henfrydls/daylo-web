@@ -137,6 +137,70 @@
   .dl .note{font-size:.8125rem;color:var(--text3);line-height:1.45}
   .warn{margin:1.25rem 0 0;font-size:.9rem;color:var(--text2);max-width:46rem;line-height:1.55}
 
+  /* Google Play test. One dialog, two ways in: it announces itself once per browser, and the button under the
+     cards opens it at the email field. That button is a ghost on purpose, so the Android download stays the main one.
+     Without script it is a plain mailto and nothing opens by itself. */
+  .pt-row{margin:1.25rem 0 0;border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;align-items:center;gap:1.25rem;padding-right:1.25rem;background:var(--bg)}
+  .pt-row .txt{flex:1;padding:1.1rem 0}
+  .pt-row h3{margin:0 0 .2rem;font-size:1.125rem;letter-spacing:-.01em}
+  .pt-row p{margin:0;font-size:.95rem;color:var(--text2)}
+  .pt-row .btn{flex:none}
+  .pt-strip{--l0:#fff;align-self:stretch;min-height:115px;flex:none;width:190px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f0fdf4;border-right:1px solid var(--border)}
+  .pt-strip:empty{display:none}
+  .pt-strip:empty+.txt{padding-left:1.25rem}
+  .pt-strip .grid{--cell:10px;--gap:3px;--rows:7;grid-template-rows:repeat(var(--rows),var(--cell));flex:none}
+  .pt-strip .cell{transition:background-color .45s ease-out}
+  @media (max-width:640px){.pt-row{flex-direction:column;align-items:stretch;gap:0;padding:0 0 1.1rem}
+    .pt-strip{width:auto;min-height:81px;box-sizing:border-box;padding:.9rem 0;border-right:0;border-bottom:1px solid var(--border)}.pt-strip .grid{--rows:4}
+    .pt-row .txt,.pt-strip:empty+.txt{padding:1rem 1.1rem .9rem}.pt-row .btn{margin:0 1.1rem}}
+  .dl{grid-auto-flow:dense}
+  .dl .pt-row{grid-column:1/-1;margin:0}
+  button.btn,.lk,.pt-x,.pt-later{font-family:inherit;cursor:pointer}
+  .lk{background:none;border:0;padding:0;font-size:inherit;font-weight:500;color:var(--accent-hover)}
+  .lk:hover{text-decoration:underline}
+  /* An inline control with a 44px touch target: the hit area grows, the line does not. */
+  .tap{display:inline-block;position:relative;white-space:nowrap}
+  .tap::after{content:"";position:absolute;inset:-.6rem 0 -.9rem}
+  .pt{width:min(27rem,100% - 1.5rem);max-height:calc(100vh - 1.5rem);max-height:calc(100dvh - 1.5rem);margin:auto;padding:1.25rem;border:1px solid var(--border);border-radius:14px;background:var(--bg);color:var(--text);box-shadow:0 16px 40px rgba(17,24,39,.2);overscroll-behavior:contain}
+  .pt::backdrop{background:rgba(17,24,39,.4)}
+  /* Phone: a sheet at the bottom that leaves the page in sight, and at most 60% of the height while it is the announcement.
+     --kb is the height of the keyboard, kept by the script, so the sheet rides on top of it. */
+  @media (max-width:560px){
+    .pt{width:100%;max-width:100%;margin:auto 0 var(--kb,0px);border-width:1px 0 0;border-radius:16px 16px 0 0;padding-bottom:calc(1.25rem + env(safe-area-inset-bottom,0px));max-height:calc(100vh - var(--kb,0px) - .75rem);max-height:calc(100dvh - var(--kb,0px) - .75rem)}
+    .pt[data-step=intro]{max-height:60vh;max-height:60dvh}
+  }
+  @media (prefers-reduced-motion:no-preference) and (min-width:561px){.pt[open]{animation:pt-in .2s ease-out}}
+  @media (prefers-reduced-motion:no-preference) and (max-width:560px){.pt[open]{animation:pt-up .24s ease-out}}
+  @keyframes pt-in{from{opacity:0;transform:translateY(8px)}}
+  @keyframes pt-up{from{transform:translateY(100%)}}
+  .pt-art{--l0:#fff;margin:-1.25rem -1.25rem 1.1rem;padding:1.1rem 0 1rem;display:flex;justify-content:center;overflow:hidden;background:#f0fdf4;border-bottom:1px solid var(--border)}
+  .pt-art .grid{--cell:10px;--gap:3px;--rows:7;grid-template-rows:repeat(var(--rows),var(--cell));flex:none}
+  @media (max-width:560px){.pt-art .grid{--rows:5}}
+  .pt-art .cell{transition:background-color .45s ease-out}
+  @media (max-width:560px) and (max-height:600px){.pt-art{display:none}}
+  .pt .pt-eyebrow{margin:0 0 .35rem;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#047857}
+  .pt h2{margin:0 2.25rem .35rem 0;font-size:1.25rem;line-height:1.2;letter-spacing:-.01em}
+  .pt h2:focus{outline:none}
+  #pt-intro h2{margin-right:0;font-size:1.5rem;letter-spacing:-.02em}
+  .pt p{margin:0;font-size:.95rem;line-height:1.5;color:var(--text2)}
+  .pt label{display:block;margin:.9rem 0 .3rem;font-size:.875rem;font-weight:600}
+  .pt input{display:block;width:100%;height:48px;padding:0 .8rem;border:1px solid var(--text2);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;font-size:1rem} /* 16px: below that a phone zooms into the field */
+  .pt input[aria-invalid]{border-color:#b91c1c}
+  .pt .pt-hint{margin-top:.3rem;font-size:.8125rem}
+  .pt .pt-err{font-size:.875rem;color:#b91c1c}
+  .pt .pt-err:not(:empty){margin-top:.45rem}
+  .pt .btn{width:100%;margin-top:.9rem}
+  .pt .btn[disabled]{opacity:.6;cursor:default}
+  .pt .pt-fine{margin-top:.8rem;font-size:.8125rem}
+  .pt-later{width:100%;height:44px;margin-top:.3rem;border:0;border-radius:8px;background:none;color:var(--text2);font-size:.95rem;font-weight:500}
+  .pt-later:hover{color:var(--text)}
+  .pt-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .pt-x{position:absolute;top:.2rem;right:.2rem;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--text2)}
+  .pt-x svg{box-sizing:content-box;width:14px;height:14px;padding:8px;border-radius:50%;background:var(--bg)}
+  /* Over the picture: a dark cross on a white disc, with a clear ring that keeps the greens off it. */
+  .pt[data-step=intro] .pt-x{color:var(--text)}
+  .pt[data-step=intro] .pt-x svg{padding:9px;box-shadow:0 0 0 5px #f0fdf4,0 1px 4px 5px rgba(17,24,39,.14)}
+  .pt .pt-x:hover svg{background:var(--bg3);color:var(--text)}
   footer{margin-top:5rem;border-top:1px solid var(--border);padding:2rem 0 3rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;font-size:.875rem;color:var(--text3)}
   footer ul{display:flex;flex-wrap:wrap;gap:1.4rem;list-style:none;margin:0;padding:0}
   footer a{color:var(--text2)}
@@ -234,6 +298,12 @@
         <span class="note">Phones and tablets from 2017 onward. Allow installs from this source when asked; when Play Protect blocks it, tap the small Install anyway link.</span>
       </div>
     </div>
+    <div class="pt-row">
+      <div class="pt-strip" id="pt-strip" aria-hidden="true"></div>
+      <div class="txt"><h3>Try Daylo early on Google Play</h3>
+      <p>Use it on your Android phone and tell us honestly what you think.</p></div>
+      <a class="btn btn-primary" id="pt-open" href="mailto:daylo@henfrydls.com?subject=Send%20me%20the%20Daylo%20test%20link">Join the test</a>
+    </div>
     <p class="warn">Daylo is new, so Mac and Android will most likely show a warning the first time you install it, and so will the Windows installer. That is normal for apps not yet registered with Apple or Google. On Mac, allow it in Privacy and Security. On Android, Play Protect blocks the install with a big Got it button: the small Install anyway link below it is the one that continues. On Windows, the Microsoft Store version has none of this; if you use the installer instead, click More info and then Run anyway. Every release includes a <a href="https://github.com/henfrydls/daylo/releases/latest/download/SHA256SUMS.txt">list of file checksums</a> if you want to double-check a download.</p>
   </section>
 </main>
@@ -249,6 +319,35 @@
   </ul>
 </footer>
 
+<dialog class="pt" id="pt" data-step="form" aria-labelledby="pt-title">
+  <div id="pt-intro" hidden>
+    <div class="pt-art" aria-hidden="true"><div class="grid" id="pt-grid"></div></div>
+    <p class="pt-eyebrow">For Android phones</p>
+    <h2 id="pt-intro-title" tabindex="-1">Try Daylo early on Google Play</h2>
+    <p>Join the early test. Use it for two weeks and tell us honestly what you think.</p>
+    <button class="btn btn-primary" id="pt-go" type="button">Join the test</button>
+    <button class="pt-later" type="button" data-pt-close="not-now">Not now</button>
+  </div>
+  <!-- method=post so that the address can never end up in a URL, even if the script below fails. -->
+  <form id="pt-form" method="post" action="/play-test/join" novalidate>
+    <h2 id="pt-title">Early access on Google Play</h2>
+    <p>Use Daylo for two weeks and tell us honestly what you think.</p>
+    <label for="pt-email">Where should we send the link?</label>
+    <input id="pt-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required aria-describedby="pt-hint pt-err">
+    <p class="pt-hint" id="pt-hint">Use the Google account on your Android phone.</p>
+    <p class="pt-err" id="pt-err" role="alert"></p>
+    <div class="pt-hp" aria-hidden="true"><label for="pt-web">Website</label><input id="pt-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <button class="btn btn-primary" id="pt-send" type="submit">Send me the link</button>
+    <p class="pt-fine">Your address is for this test only. <a class="tap" href="/privacy/#play-test" target="_blank" rel="noopener">Privacy</a></p>
+  </form>
+  <div id="pt-done" hidden>
+    <h2 id="pt-done-title" tabindex="-1">Check your inbox</h2>
+    <p>We'll email your link, usually within a few minutes. Open it on your Android phone. If you do not see the email, check spam.</p>
+    <button class="btn btn-ghost" type="button" data-pt-close="done">Done</button>
+  </div>
+  <p class="sr" id="pt-live" role="status"></p>
+  <button class="pt-x" type="button" data-pt-close="x" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button>
+</dialog>
 <script>
 (function(){
   /* Example heatmap: a plausible, fixed pattern (nobody's data). Up to 53 weeks on desktop, fewer on narrow screens. */
@@ -317,13 +416,112 @@
   else if(/Linux/i.test(plat)||/Linux/i.test(ua)){os='linux-deb';label='Download for Linux';href=base+'Daylo-linux-amd64.deb';card='linux';}
   var cta=document.getElementById('cta');
   if(os){cta.textContent=label;cta.href=href;cta.setAttribute('data-umami-event-platform',os);if(os==='android')cta.setAttribute('download','Daylo-1.6.4.apk');
-    var el=document.querySelector('.plat[data-os="'+card+'"]');if(el)el.classList.add('mine');}
+    var el=document.querySelector('.plat[data-os="'+card+'"]');if(el){var box=el.parentNode;el.classList.add('mine');
+      /* The visitor's own system comes first. On Android the Google Play line stays right under its card. */
+      box.insertBefore(el,box.firstChild);if(os==='android')box.insertBefore(document.querySelector('.pt-row'),el.nextSibling);}}
   /* No iPhone build yet. Instead of a dead end, the button measures demand: one click, one event, no data about the visitor. */
   if(ios){cta.textContent='Not on iPhone yet. I want it';cta.href='#want-ios';cta.setAttribute('data-umami-event','want-ios');cta.setAttribute('data-umami-event-platform','ios');
     var note=document.getElementById('cta-note');note.innerHTML='Meanwhile, <a href="/demo/">try Daylo in your browser</a>. It works on a phone too.';note.hidden=false;
     cta.addEventListener('click',function(e){e.preventDefault();if(cta.getAttribute('aria-disabled')==='true')return;cta.textContent='Noted. Thank you';cta.setAttribute('aria-disabled','true');cta.style.pointerEvents='none';
       /* pointer-events stops taps but not the keyboard: without href the link is neither focusable nor activatable, so a visitor counts once. */
       cta.removeAttribute('href');cta.setAttribute('tabindex','-1');});}
+  /* Google Play test: one dialog, two ways in. It announces itself once per browser (intro, then the field), and the
+     button under the cards opens it at the field. The address goes in the body of one POST and nowhere else: never in
+     a URL, never in an event. If anything here fails, the button stays the mailto it is in the HTML. */
+  (function(){try{
+    function $(id){return document.getElementById(id);}
+    var dlg=$('pt'),link=$('pt-open');
+    if(!dlg||!link||!dlg.showModal||!window.fetch)return;
+    var intro=$('pt-intro'),form=$('pt-form'),done=$('pt-done'),email=$('pt-email'),err=$('pt-err'),send=$('pt-send'),live=$('pt-live'),
+        from=null,busy=false,at='form',how='escape',KEY='daylo-play-test-seen';
+    var MSG={empty:'Enter your email address.',email:'That address does not look right. Check it and try again.',
+             busy:'Too many requests right now. Wait a minute and try again.',failed:'That did not go through. Try again, or write to '};
+    /* The announcement can open before the counter has loaded: wait for it, up to ten seconds. */
+    function ev(name,data,n){try{if(window.umami)umami.track(name,data);else if((n=n||0)<20)setTimeout(function(){ev(name,data,n+1);},500);}catch(e){}}
+    function seen(){try{localStorage.setItem(KEY,'1');return true;}catch(e){return false;}}
+    function step(name){
+      at=name;intro.hidden=name!=='intro';form.hidden=name!=='form';done.hidden=name!=='done';
+      dlg.setAttribute('data-step',name);dlg.setAttribute('aria-labelledby',name==='intro'?'pt-intro-title':name==='form'?'pt-title':'pt-done-title');
+    }
+    function show(kind){
+      err.textContent=kind?MSG[kind]:'';
+      if(kind==='failed'){var a=document.createElement('a');a.className='tap';a.href='mailto:daylo@henfrydls.com';a.textContent='daylo@henfrydls.com';err.appendChild(a);err.appendChild(document.createTextNode('.'));}
+      var typed=kind==='empty'||kind==='email';
+      if(typed)email.setAttribute('aria-invalid','true');else email.removeAttribute('aria-invalid');
+      if(kind){ev('play-test-error',{reason:kind});(typed?email:send).focus();}
+    }
+    /* Daylo's own picture: the last weeks of the example year above. An empty year first; then the days get their
+       colour, week after week. */
+    function fill(g,width,wait){
+      var rows=+getComputedStyle(g).getPropertyValue('--rows')||7,cols=Math.ceil(Math.min(window.innerWidth,width)/13)+1;
+      lv.slice(-rows*cols).forEach(function(l,i){var c=document.createElement('i');c.className='cell on';c.setAttribute('data-l',reduce?l:0);g.appendChild(c);
+        if(!reduce&&l)setTimeout(function(){c.setAttribute('data-l',l);},wait+Math.floor(i/rows)*55+(i%rows)*22);});
+    }
+    /* The button and the Android link: straight to the field. */
+    function open(e){
+      from=e.currentTarget;
+      if(at==='done'){form.reset();live.textContent='';show('');}
+      step('form');dlg.showModal();email.focus();ev('play-test-open',{source:from.getAttribute('data-source')});
+    }
+    function opener(text,cls,source){var b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.setAttribute('data-source',source);b.setAttribute('aria-haspopup','dialog');b.addEventListener('click',open);return b;}
+    $('pt-go').addEventListener('click',function(){step('form');email.focus();ev('play-test-interest');});
+    /* Ways out: the X, Not now, Done, Escape, and a tap outside. A tap outside does nothing while something is typed. */
+    [].forEach.call(dlg.querySelectorAll('[data-pt-close]'),function(b){b.addEventListener('click',function(){how=b.getAttribute('data-pt-close');dlg.close();});});
+    dlg.addEventListener('click',function(e){
+      if(e.target!==dlg||(at==='form'&&email.value))return;
+      var r=dlg.getBoundingClientRect();
+      if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){how='outside';dlg.close();}
+    });
+    dlg.addEventListener('close',function(){if(at!=='done')ev('play-test-dismiss',{step:at,how:how});how='escape';if(from)from.focus();});
+    /* The complaint goes away as soon as the address is being corrected. */
+    email.addEventListener('input',function(){if(err.textContent)show('');});
+    form.addEventListener('submit',function(e){
+      e.preventDefault();if(busy)return;
+      var value=email.value.trim();show('');
+      if(!value)return show('empty');
+      if(!email.checkValidity())return show('email');
+      busy=true;send.disabled=true;send.textContent='Sending…';
+      var stop=window.AbortController?new AbortController():null,timer;
+      var late=new Promise(function(res){timer=setTimeout(function(){if(stop)stop.abort();res('failed');},15000);});
+      var asked=fetch('/play-test/join',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({email:value,website:form.elements.website.value}),signal:stop?stop.signal:undefined})
+        .then(function(r){
+          if(r.status===202)return 'sent';
+          if(r.status===429)return 'busy';
+          if(r.status===400)return r.json().then(function(j){return j&&j.error==='email'?'email':'failed';},function(){return 'failed';});
+          return 'failed';
+        },function(){return 'failed';});
+      Promise.race([asked,late]).then(function(result){
+        clearTimeout(timer);busy=false;send.disabled=false;send.textContent='Send me the link';
+        if(result!=='sent')return show(result);
+        step('done');seen();$('pt-done-title').focus();live.textContent=done.querySelector('p').textContent;ev('play-test-sent');
+      });
+    });
+    /* A phone's keyboard covers the bottom of the screen without resizing the page: lift the sheet by its height. */
+    var vv=window.visualViewport;
+    if(vv){var lift=function(){dlg.style.setProperty('--kb',Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop))+'px');};vv.addEventListener('resize',lift);vv.addEventListener('scroll',lift);}
+    var main=opener(link.textContent,link.className,'download');main.id=link.id;link.parentNode.replaceChild(main,link);
+    /* The strip beside it fills in when the visitor gets there. */
+    var strip=document.createElement('div');strip.className='grid';$('pt-strip').appendChild(strip);
+    var wide=window.matchMedia('(max-width:640px)').matches?640:190;
+    if(window.IntersectionObserver&&!reduce){var io=new IntersectionObserver(function(es){if(es.some(function(x){return x.isIntersecting;})){io.disconnect();fill(strip,wide,150);}},{threshold:.4});io.observe($('pt-strip').parentNode);}
+    else fill(strip,wide,0);
+    /* Android only: the same dialog from one short link under the download button. The download stays the button. */
+    if(os==='android'){var t=$('cta-note');t.textContent='Prefer Google Play? ';t.appendChild(opener('Get early access','lk tap','hero'));t.appendChild(document.createTextNode('.'));t.hidden=false;}
+    /* The announcement: once per browser, after the page has painted, and only if the visitor has not started doing
+       something. Not when the page was opened at an anchor, and not if the flag cannot be read or written. */
+    if(location.hash)return;
+    try{if(localStorage.getItem(KEY))return;}catch(e){return;}
+    var hands=false,signs=['scroll','wheel','pointerdown','touchstart','keydown'];
+    function touched(){hands=true;}
+    signs.forEach(function(n){window.addEventListener(n,touched,{capture:true,passive:true});});
+    setTimeout(function(){
+      signs.forEach(function(n){window.removeEventListener(n,touched,{capture:true});});
+      if(hands||dlg.open||document.hidden||!seen())return;
+      fill($('pt-grid'),440,450);
+      from=null;step('intro');dlg.showModal();$('pt-intro-title').focus();ev('play-test-shown');
+    },1200);
+  }catch(e){}})();
 })();
 </script>
 </body>

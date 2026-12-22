@@ -24,6 +24,8 @@ deploy/
   server-setup.sh     One-time server setup: clone, publish, nginx site
   pull.sh             Publish the latest main on the server
   nginx/              nginx site configuration
+server/
+  play-test/          Sign-ups for the Google Play test: service, tests, installer
 ```
 
 ## Updating after a Daylo release
@@ -41,6 +43,16 @@ sudo /opt/daylo-web/deploy/pull.sh
 ## First deployment
 
 On the server, as root: clone the repo to `/opt/daylo-web` and run `deploy/server-setup.sh`. It publishes `site/` to `/var/www/daylo`, installs the nginx site (TLS from the server's existing wildcard certificate) and checks that the page, the policy and the demo answer 200.
+
+## Google Play test sign-ups
+
+The form on the landing page posts an email address to `/play-test/join`, which nginx passes to a small Python service on the same machine. The service only takes addresses in: none can be read back over the web, and none is ever logged or committed here. `deploy/pull.sh` publishes the page but does not touch nginx or the service, so the first time, and whenever `server/play-test/` or `deploy/nginx/` changes, install them **before** publishing the page:
+
+```bash
+sudo /opt/daylo-web/server/play-test/install.sh
+```
+
+Then copy the nginx site over, run `nginx -t` and reload. Tests: `cd server/play-test && python3 -m unittest`.
 
 ## Analytics
 
