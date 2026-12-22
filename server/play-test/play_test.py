@@ -3,6 +3,7 @@
 
   play_test.py serve               receive sign-ups on 127.0.0.1 (nginx forwards POST /play-test/join)
   play_test.py list                every sign-up: id, address, state, dates
+  play_test.py watch               print the id of each person waiting, and of each new one as it arrives
   play_test.py state ID STATE      waiting | invited | asked | rejected
   play_test.py delete ADDRESS      forget one person
   play_test.py purge               forget everybody, when the test is over
@@ -123,6 +124,25 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+def waiting():
+    db = connect()
+    try:
+        return [row[0] for row in db.execute("select id from signups where state = 'waiting' order by id")]
+    finally:
+        db.close()
+
+
+def watch(every=5):
+    """Ids only, so an address never travels in a notification. Started again, it repeats whoever still waits."""
+    told = set()
+    while True:
+        for i in waiting():
+            if i not in told:
+                told.add(i)
+                print(f"waiting {i}", flush=True)
+        time.sleep(every)
+
+
 def main(args):
     if args == ["serve"]:
         connect().close()
@@ -131,6 +151,8 @@ def main(args):
         day = lambda t: time.strftime("%Y-%m-%d %H:%M", time.localtime(t))
         for i, email, state, created, changed in connect().execute("select * from signups order by id"):
             print(i, email, state, day(created), day(changed), sep="\t")
+    elif args == ["watch"]:
+        watch()
     elif len(args) == 3 and args[0] == "state" and args[2] in STATES:
         with connect() as db:
             done = db.execute("update signups set state = ?, changed = ? where id = ?",

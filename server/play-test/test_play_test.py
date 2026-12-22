@@ -103,6 +103,21 @@ class PlayTest(unittest.TestCase):
         run("purge")
         self.assertEqual(self.rows(), [])
 
+    def test_watch_tells_ids_and_never_addresses(self):
+        self.send({"email": "a@example.com"})
+        self.send({"email": "b@example.com"})
+        subprocess.run([sys.executable, play_test.__file__, "state", "1", "invited"], check=True, capture_output=True,
+                       env={**os.environ, "PLAY_TEST_DB": play_test.DB})
+        p = subprocess.Popen([sys.executable, play_test.__file__, "watch"], stdout=subprocess.PIPE, text=True,
+                             env={**os.environ, "PLAY_TEST_DB": play_test.DB})
+        try:
+            self.assertEqual(p.stdout.readline(), "waiting 2\n")
+            self.send({"email": "c@example.com"})
+            self.assertEqual(p.stdout.readline(), "waiting 3\n")
+        finally:
+            p.kill()
+            p.communicate()
+
 
 if __name__ == "__main__":
     unittest.main()
