@@ -86,11 +86,16 @@
   .btn-ghost:hover{background:var(--bg2)}
   .btn-sm{height:36px;padding:0 .9rem;font-size:.9rem}
 
-  .hero{display:grid;grid-template-columns:5fr 7fr;gap:3.5rem;align-items:center;padding:6.5rem 0 5rem}
+  .hero{display:grid;grid-template-columns:minmax(27rem,5fr) 7fr;gap:3.5rem;align-items:center;padding:6.5rem 0 5rem} /* 27rem: the two buttons side by side never need more; the heatmap gives up weeks instead */
   @media (max-width:900px){.hero{grid-template-columns:1fr;gap:2.25rem;padding:3.5rem 0 3rem}}
   h1{margin:0 0 1.2rem;font-size:clamp(2.35rem,4.5vw,3.25rem);line-height:1.05;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
   .lede{margin:0 0 1.5rem;font-size:1.125rem;line-height:1.55;color:var(--text2);max-width:34rem}
   .cta{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+  .cta .btn{padding:0 1.1rem;white-space:nowrap}
+  @media (min-width:901px){.cta{flex-wrap:nowrap}} /* two columns: the pair stays on one line, with the column gap as slack for a wider system font */
+  @media (max-width:480px){.cta{flex-direction:column;align-items:flex-start}} /* phones: always one under the other, whatever the label */
+  .fine a.plats{color:var(--text2);text-decoration:underline;text-underline-offset:2px}
+  .fine a.plats:hover{color:var(--text)}
   .fine{margin:1rem 0 0;font-size:.875rem;color:var(--text3)}
   #cta-note{margin-top:.75rem;color:var(--text2)}
   #cta-note a{font-weight:500}
@@ -229,10 +234,10 @@
       <p class="lede">Daylo is a simple habit tracker. Tap once a day for each habit you keep, and your year fills in with color. No account needed. Your data stays on your device.</p>
       <div class="cta">
         <a class="btn btn-primary" id="cta" href="#download" data-umami-event="download" data-umami-event-platform="unknown" data-umami-event-source="hero">Download</a>
-        <a class="btn btn-ghost" href="#download">Other platforms</a>
+        <a class="btn btn-ghost" href="/demo/">Try the demo</a>
       </div>
       <p class="fine" id="cta-note" hidden></p>
-      <p class="fine">Free and open source · Windows · Mac · Linux · Android</p>
+      <p class="fine">Free and open source · <a class="plats" href="#download">Windows, Mac, Linux and Android</a></p>
     </div>
     <figure class="card" aria-label="Example of a Daylo year">
       <div class="card-head"><b>Example year</b><span id="range"></span></div>
@@ -312,6 +317,7 @@
   <span>Made by <strong>DLSLabs</strong> · Free and open source</span>
   <ul>
     <li><a href="https://github.com/henfrydls/daylo">GitHub</a></li>
+    <li><a href="/demo/">Demo</a></li>
     <li><a href="https://github.com/henfrydls/daylo/releases">Downloads</a></li>
     <li><a href="/privacy/">Privacy</a></li>
     <li><a href="https://github.com/henfrydls/daylo/blob/main/LICENSE">License</a></li>
@@ -420,7 +426,7 @@
       box.insertBefore(el,box.firstChild);if(os==='android')box.insertBefore(document.querySelector('.pt-row'),el.nextSibling);}}
   /* No iPhone build yet. Instead of a dead end, the button measures demand: one click, one event, no data about the visitor. */
   if(ios){cta.textContent='Not on iPhone yet. I want it';cta.href='#want-ios';cta.setAttribute('data-umami-event','want-ios');cta.setAttribute('data-umami-event-platform','ios');
-    var note=document.getElementById('cta-note');note.innerHTML='Meanwhile, <a href="/demo/">try Daylo in your browser</a>. It works on a phone too.';note.hidden=false;
+    var note=document.getElementById('cta-note');note.textContent='Meanwhile, the demo works on your iPhone.';note.hidden=false;
     cta.addEventListener('click',function(e){e.preventDefault();if(cta.getAttribute('aria-disabled')==='true')return;cta.textContent='Noted. Thank you';cta.setAttribute('aria-disabled','true');cta.style.pointerEvents='none';
       /* pointer-events stops taps but not the keyboard: without href the link is neither focusable nor activatable, so a visitor counts once. */
       cta.removeAttribute('href');cta.setAttribute('tabindex','-1');});}

@@ -21,6 +21,7 @@ site/                 Document root, served as-is
 deploy/
   config.env          Domain, paths, Umami site id
   build.sh            Refresh site/demo and the version from the latest release
+  demo-notice.html    The demo's notice and its sample data, added by build.sh
   server-setup.sh     One-time server setup: clone, publish, nginx site
   pull.sh             Publish the latest main on the server
   nginx/              nginx site configuration
@@ -34,7 +35,7 @@ server/
 deploy/build.sh
 ```
 
-This downloads the `daylo-web-demo` artifact of the release's workflow run, checks that the build contains no analytics, adds the demo notice and this site's Umami script to it, writes it to `site/demo/`, and updates the version in the landing page. Commit the result and open a pull request. Once merged, on the server:
+This downloads the `daylo-web-demo` artifact of the release's workflow run, checks that the build contains no analytics, adds the demo notice and this site's Umami script to it, writes it to `site/demo/`, and updates the version in the landing page. Open the new demo in a private window and check that the four sample habits show up. Commit the result and open a pull request. Once merged, on the server:
 
 ```bash
 sudo /opt/daylo-web/deploy/pull.sh

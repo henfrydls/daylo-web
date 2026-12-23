@@ -36,12 +36,168 @@
     <script defer src="https://analytics.henfrydls.com/script.js" data-website-id="e5fcf739-d6b1-4c48-9645-55b4fd90b50a" data-domains="daylo.henfrydls.com" data-tag="demo" data-performance="true" data-release="1.6.4"></script>
   </head>
   <body>
-    <div role="note" style="background:#ecfdf5;color:#064e3b;border-bottom:1px solid #a7f3d0;padding:.6rem 1rem;font:500 .875rem/1.45 system-ui,sans-serif;text-align:center">
-      This is a demo. Anything you add here stays in this browser only and will not appear in the app when you install it.
-      Want to keep it? Use <b>Export Data</b> here and <b>Import Data</b> in the app.
-      <a href="/" data-umami-event="get-app" data-umami-event-source="demo-notice" style="color:#047857;text-decoration:underline;margin-left:.35rem">Get the app</a>
-      <span aria-hidden="true" style="margin:0 .35rem;color:#6ee7b7">·</span><a href="/privacy/" style="color:#047857;text-decoration:underline">Privacy</a>
+    <div id="demo-note" role="note" style="background:#ecfdf5;color:#064e3b;border-bottom:1px solid #a7f3d0;padding:.6rem 1rem;font:500 .875rem/1.45 system-ui,sans-serif;text-align:center">
+      <span id="demo-note-text">This is a demo. What you add stays in this browser only.</span>
+      <span id="demo-note-act" style="margin-left:.35rem"></span><span style="white-space:nowrap"><a href="/" data-umami-event="get-app" data-umami-event-source="demo-notice" style="color:#047857;text-decoration:underline">Get the app</a><span aria-hidden="true" style="margin:0 .4rem;color:#6ee7b7">·</span></span><a href="/privacy/" style="color:#047857;text-decoration:underline">Privacy</a>
     </div>
+    <script>
+    /* Sample data for the demo, and the notice that goes with it. Injected by deploy/build.sh: the app is not changed.
+       This runs while the page is parsed, so before the app (a module script) reads its storage.
+       Rules: sample records carry the "sample-" prefix and nothing else is ever removed or rewritten;
+       a browser that already holds habits or days of its own is left as it is. */
+    (function(){
+      var KEY='simple-calendar-storage',MARK='daylo-demo-sample',P='sample-',APP='1.6.4';
+      var text=document.getElementById('demo-note-text'),act=document.getElementById('demo-note-act');
+      var LINK='font:inherit;color:#047857;text-decoration:underline;background:none;border:0;padding:0;margin:0;cursor:pointer;white-space:nowrap';
+      var SEP='<span aria-hidden="true" style="margin:0 .4rem;color:#6ee7b7">·</span>';
+      var T={
+        sample:'This is a demo with sample data. Tick a day, add a habit, try anything: it all stays in this browser.',
+        mixed:'This is a demo. Your own habits sit next to the sample data. To take only yours to the app, remove the sample data first.',
+        own:'This is a demo. What you add stays in this browser only. To take it to the app, use <b>Export</b> in Settings here and <b>Import</b> in Settings there.',
+        sure:'You ticked or changed some of the sample habits. Removing them removes that too.'
+      };
+      /* The app's own breakpoint for its two columns. */
+      var WIDE=window.matchMedia('(min-width:1024px)').matches;
+      function pad(n){return n<10?'0'+n:''+n;}
+      function day(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+      function isSample(id){return typeof id==='string'&&id.indexOf(P)===0;}
+
+      /* One year ending today. The same picture for everybody on a given day: a fixed seed, no clock in the dice. */
+      function sample(){
+        var today=new Date();today.setHours(12,0,0,0);            /* noon: stepping by days never trips on a clock change */
+        var seed=20260923;
+        function rnd(){seed=(seed+0x6D2B79F5)|0;var t=Math.imul(seed^(seed>>>15),1|seed);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;}
+        /* from: days after the start when the habit was added. wd/we: how often it is kept on weekdays and weekends. */
+        var habits=[
+          {id:'read',  name:'Read 20 pages',     color:'#3B82F6',from:0,  wd:.62,we:.52},
+          {id:'walk',  name:'Morning walk',      color:'#10B981',from:0,  wd:.70,we:.34},
+          {id:'guitar',name:'Practice guitar',   color:'#8B5CF6',from:75, wd:.38,we:.55,keen:21},
+          {id:'tidy',  name:'Tidy up 10 minutes',color:'#F59E0B',from:170,wd:.42,we:.60}
+        ];
+        var notes={'read:33':'Finished the book.','walk:5':'Rain. Short loop.','guitar:96':'First full song.'};
+        var todayDone={walk:1,tidy:1};                             /* today is half done: two left to tick */
+        var acts=[],logs=[];
+        habits.forEach(function(h){var d=new Date(today);d.setDate(d.getDate()-364+h.from);var at=d.toISOString();
+          acts.push({id:P+h.id,name:h.name,color:h.color,createdAt:at,updatedAt:at});});
+        for(var i=0;i<365;i++){
+          var ago=364-i,d=new Date(today);d.setDate(d.getDate()-ago);
+          var wday=d.getDay(),weekend=wday===0||wday===6,mood=.8+.4*rnd(),skip=rnd(),k=1,any=false,kept={};
+          if(i<14)k=1.15;else if(i<56)k=.75;                       /* a keen start, then the usual dip */
+          if(ago>=141&&ago<=149)k=0;                               /* nine days away */
+          else if(ago>=136&&ago<=140)k=.5;                         /* slow to pick it up again */
+          else if(ago>=52&&ago<=58)k=.35;                          /* a bad week */
+          else if(ago<=8)k=1.15;                                   /* a good run lately */
+          /* Some days nothing gets done, Saturdays most of all, and more often when things are going badly. */
+          var off=skip<(wday===6?.24:wday===0?.17:.10)*(k<1?1.7:1);
+          habits.forEach(function(h){
+            var r=rnd();                                           /* always drawn, so one habit never shifts another */
+            if(i<h.from)return;
+            var p=(h.keen&&i<h.from+h.keen?.85:weekend?h.we:h.wd)*mood*k;
+            if(off)p=0;
+            if(notes[h.id+':'+ago]&&k)p=1;
+            if(ago===9)p=0;                                        /* the missed day before the current streak */
+            if(ago===0)p=todayDone[h.id]?1:0;
+            if(r<Math.min(p,.97)||p===1){kept[h.id]=1;any=true;}
+          });
+          if(!any&&ago>=1&&ago<=8)kept.read=1;                     /* the streak holds */
+          habits.forEach(function(h){if(!kept[h.id])return;
+            var log={id:P+h.id+'-'+day(d),activityId:P+h.id,date:day(d),completed:true,createdAt:d.toISOString()};
+            if(notes[h.id+':'+ago])log.notes=notes[h.id+':'+ago];
+            logs.push(log);});
+        }
+        return{activities:acts,logs:logs};
+      }
+
+      /* What is stored: null when nothing is, false when it is not something this script understands. */
+      function read(){
+        var raw=localStorage.getItem(KEY);if(raw===null)return null;
+        try{var o=JSON.parse(raw);
+          if(o&&o.version===0&&o.state&&Array.isArray(o.state.activities)&&Array.isArray(o.state.logs))return o;}catch(e){}
+        return false;
+      }
+      function write(o){localStorage.setItem(KEY,JSON.stringify(o));}
+      function add(o){
+        /* A fresh browser gets only what the sample needs; the app fills in the rest with its own defaults. */
+        if(!o)o={state:{activities:[],logs:[],checkinEnabled:false,lastVersionRan:APP},version:0};
+        var s=sample(),st=o.state,have={};
+        if(WIDE&&!st.activities.length&&!st.logs.length)st.yearMode='byActivity';
+        st.activities.forEach(function(a){have[a.id]=1;});
+        if(s.activities.some(function(a){return have[a.id];}))return o;       /* already there */
+        st.activities=st.activities.concat(s.activities);st.logs=st.logs.concat(s.logs);
+        /* A demo never asks for a rating. The web build does not ask today; this keeps it so if that ever changes. */
+        st.feedbackInviteSeen=true;st.storeReviewOffered=true;
+        return o;
+      }
+      function remove(o){
+        o.state.activities=o.state.activities.filter(function(a){return !isSample(a.id);});
+        o.state.logs=o.state.logs.filter(function(l){return !isSample(l.activityId);});
+        return o;
+      }
+      /* Has the visitor made the sample habits theirs? Days ticked on another day than today, or a habit edited. */
+      function adopted(o){
+        var today=day(new Date());
+        return o.state.logs.some(function(l){return isSample(l.activityId)&&!isSample(l.id)&&l.date!==today;})||
+               o.state.activities.some(function(a){return isSample(a.id)&&a.updatedAt!==a.createdAt;});
+      }
+
+      var asking=false;
+      /* Each action carries its dot and does not break: when the line wraps, the dot ends a line and never starts one. */
+      function action(label,fn){var b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText=LINK;b.addEventListener('click',fn);
+        var w=document.createElement('span');w.style.whiteSpace='nowrap';w.appendChild(b);w.insertAdjacentHTML('beforeend',SEP);act.appendChild(w);}
+      function go(mark){try{localStorage.setItem(MARK,mark);}catch(e){return;}location.reload();}
+      function paint(){
+        if(asking)return;
+        var o;try{o=read();}catch(e){o=false;}
+        act.innerHTML='';
+        if(o===false){text.innerHTML=T.own;return;}                           /* unreadable: say the plain thing, offer nothing */
+        var acts=o?o.state.activities:[],has=acts.some(function(a){return isSample(a.id);}),own=acts.some(function(a){return !isSample(a.id);});
+        text.innerHTML=has?(own?T.mixed:T.sample):T.own;
+        if(has)action('Remove sample data',function(){
+          var now;try{now=read();}catch(e){now=false;}
+          if(now&&adopted(now)){asking=true;text.textContent=T.sure;act.innerHTML='';
+            action('Remove them',function(){go('remove');});
+            action('Keep them',function(){asking=false;paint();});return;}
+          go('remove');});
+        else action('Add sample data',function(){go('add');});
+      }
+
+      try{
+        var o=read(),mark=localStorage.getItem(MARK);
+        if(o!==false){
+          if(mark==='remove'){if(o)write(remove(o));localStorage.setItem(MARK,'off');}
+          else if(mark==='add'){write(add(o));localStorage.setItem(MARK,'on');}
+          else if(mark===null){
+            /* First visit under this notice. Seed only where there is nothing: no habits and no days. */
+            if(!o||(o.state.activities.length===0&&o.state.logs.length===0)){write(add(o));localStorage.setItem(MARK,'on');}
+            else localStorage.setItem(MARK,'off');
+          }
+        }
+      }catch(e){}
+      paint();
+      /* On a wide screen the demo opens on the year, one row per habit: it is the picture that explains Daylo. The app
+         always opens on the month and has no address for the year, so this presses its own buttons, once, as soon as they
+         exist. From January to March the year has barely begun, so it goes back one. If a button is not found, or the
+         visitor acts first, the demo stays on the month. Somebody with habits of their own opens where the app opens. */
+      (function(){
+        var o,steps=0,seen,stop;
+        try{o=read();}catch(e){return;}
+        if(!WIDE||!window.MutationObserver||!o||!o.state.activities.length||!o.state.activities.every(function(a){return isSample(a.id);}))return;
+        function year(){var b=document.querySelectorAll('[aria-label="Calendar view toggle"] button');
+          for(var i=0;i<b.length;i++)if(b[i].textContent.trim()==='Year')return b[i];return null;}
+        function step(){
+          if(steps===0){var y=year();if(!y)return;steps=1;y.click();}
+          if(steps===1){if(new Date().getMonth()>2)return end();
+            var p=document.querySelector('[aria-label="Previous year"]');if(!p)return;steps=2;p.click();end();}
+        }
+        function end(){seen.disconnect();clearTimeout(stop);removeEventListener('pointerdown',end,true);removeEventListener('keydown',end,true);}
+        seen=new MutationObserver(step);
+        seen.observe(document.documentElement,{childList:true,subtree:true});
+        stop=setTimeout(end,10000);addEventListener('pointerdown',end,true);addEventListener('keydown',end,true);
+      })();
+      /* The notice follows what the visitor does: the app saves within a second of a change. */
+      var timer;document.addEventListener('click',function(){clearTimeout(timer);timer=setTimeout(paint,1300);},true);
+    })();
+    </script>
     <div id="root">
       <!-- Pre-React skeleton: replaced automatically when React mounts -->
       <div style="min-height:100vh;background:#f9fafb">
